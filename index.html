@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d9488" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
+  <meta name="description" content="CallKeep reminds you to save or delete automatic call recordings on your mobile phone with quick triage, cleanup checklists, smart rules, and scheduled reminders." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CallKeep" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>CallKeep — Call Recording Reminder</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- Top App Header -->
+    <header class="app-header">
+      <div class="brand">
+        <img src="./icon.svg" alt="" class="brand-icon" width="36" height="36" />
+        <div class="brand-copy">
+          <h1 class="brand-title">CallKeep</h1>
+          <p class="brand-subtitle">Call recording reminder</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btn-shortcuts" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="6" width="20" height="12" rx="2" />
+            <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8" />
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-theme" aria-label="Switch color theme" title="Toggle light/dark theme">
+          <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-quick-log-header">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>Log call</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Desktop Tab Navigation (visible >= 768px) -->
+    <nav class="tab-nav tab-nav-desktop" aria-label="Primary navigation">
+      <button type="button" class="tab-btn is-active" data-tab="review" aria-current="page">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+        </svg>
+        <span>Review</span>
+        <span class="badge badge-neutral" id="badge-review-desktop">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="checklist">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m9 11 3 3L22 4" />
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
+        <span>Checklist</span>
+        <span class="badge badge-danger" id="badge-delete-desktop">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="rules">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+        <span>Rules</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+        <span>Reminders</span>
+      </button>
+    </nav>
+
+    <!-- Active Reminder Timer Banner -->
+    <div class="timer-banner" id="timer-banner" role="status" aria-live="polite" hidden>
+      <div class="timer-banner-left">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <div>
+          <strong class="timer-label" id="timer-banner-label">Post-call reminder active</strong>
+          <span class="timer-sub" id="timer-banner-sub">Will alert you to save or delete</span>
+        </div>
+      </div>
+      <div class="timer-banner-right">
+        <span class="timer-countdown" id="timer-countdown">00:00</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-timer-cancel">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Overdue / Demo / Notification Banner Slot -->
+    <div class="status-banner-slot" id="status-banner-slot"></div>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main-content" tabindex="-1">
+      <!-- ==================== TAB 1: REVIEW ==================== -->
+      <section class="tab-panel is-active" id="panel-review" aria-labelledby="heading-review">
+        <h2 id="heading-review" class="sr-only">Review call recordings</h2>
+
+        <!-- Summary Metrics Row -->
+        <div class="stats-grid" aria-label="Recording summary">
+          <div class="stat-card">
+            <span class="stat-value" id="stat-pending">0</span>
+            <span class="stat-label">To decide</span>
+          </div>
+          <div class="stat-card stat-danger">
+            <span class="stat-value" id="stat-delete-queue">0</span>
+            <span class="stat-label">To delete</span>
+          </div>
+          <div class="stat-card stat-success">
+            <span class="stat-value" id="stat-saved">0</span>
+            <span class="stat-label">Kept safe</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="stat-mb-saved">0 MB</span>
+            <span class="stat-label">Space freed</span>
+          </div>
+        </div>
+
+        <!-- Post-Call Quick Timer Strip -->
+        <div class="card timer-launcher" aria-label="Post-call reminder timer">
+          <div class="timer-launcher-head">
+            <div class="timer-launcher-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="13" r="8" />
+                <path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3M9 2h6" />
+              </svg>
+              <span>Just hung up? Set a quick reminder</span>
+            </div>
+            <button type="button" class="link-btn" id="btn-test-notif-inline">Test alert</button>
+          </div>
+          <div class="chip-row" role="group" aria-label="Quick reminder presets">
+            <button type="button" class="chip-btn" data-timer-sec="10">10 sec <span class="chip-hint">(demo)</span></button>
+            <button type="button" class="chip-btn" data-timer-sec="120">2 min</button>
+            <button type="button" class="chip-btn" data-timer-sec="900">15 min</button>
+            <button type="button" class="chip-btn" data-timer-sec="3600">1 hour</button>
+            <button type="button" class="chip-btn" data-timer-custom="true">Custom…</button>
+          </div>
+        </div>
+
+        <!-- Desktop split layout: Triage Hero + Queue -->
+        <div class="review-layout">
+          <!-- Featured Triage Card -->
+          <div class="triage-column">
+            <div class="section-head">
+              <h3 class="section-title">Next recording to decide</h3>
+              <span class="section-meta" id="triage-progress">0 left</span>
+            </div>
+            <div id="triage-stage" class="triage-stage" aria-live="polite">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Pending Queue List -->
+          <div class="queue-column">
+            <div class="section-head">
+              <h3 class="section-title">Pending queue</h3>
+              <div class="search-wrap">
+                <label for="queue-search" class="sr-only">Search pending calls</label>
+                <input type="search" id="queue-search" class="input-sm" placeholder="Search caller or note…" />
+              </div>
+            </div>
+
+            <div class="filter-pills" role="tablist" aria-label="Filter pending recordings">
+              <button type="button" class="pill is-active" data-queue-filter="all" role="tab" aria-selected="true">All</button>
+              <button type="button" class="pill" data-queue-filter="overdue" role="tab" aria-selected="false">Due now</button>
+              <button type="button" class="pill" data-queue-filter="unknown" role="tab" aria-selected="false">Unknown</button>
+              <button type="button" class="pill" data-queue-filter="snoozed" role="tab" aria-selected="false">Snoozed</button>
+            </div>
+
+            <ul class="call-list" id="queue-list" aria-label="Pending call recordings">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: CHECKLIST ==================== -->
+      <section class="tab-panel" id="panel-checklist" aria-labelledby="heading-checklist" hidden>
+        <div class="panel-intro">
+          <div>
+            <h2 id="heading-checklist" class="panel-title">Action Checklist</h2>
+            <p class="panel-subtitle">Follow through in your phone's Dialer or Recorder app after deciding.</p>
+          </div>
+          <div class="export-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv">Export CSV</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-json">Backup JSON</button>
+          </div>
+        </div>
+
+        <div class="checklist-grid">
+          <!-- Delete from phone list -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title text-danger">Delete from phone</h3>
+                <p class="card-sub" id="delete-list-summary">0 recordings pending removal</p>
+              </div>
+              <button type="button" class="btn btn-danger-outline btn-sm" id="btn-mark-all-deleted">Mark all deleted</button>
+            </div>
+            <ul class="check-list" id="delete-checklist" aria-label="Recordings to delete from phone">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+
+          <!-- Keep / Save & Retention list -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title text-success">Saved &amp; retention</h3>
+                <p class="card-sub" id="saved-list-summary">0 recordings kept</p>
+              </div>
+            </div>
+            <ul class="check-list" id="saved-checklist" aria-label="Saved call recordings">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+        </div>
+
+        <!-- History Log -->
+        <div class="card history-card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Recent decision history</h3>
+              <p class="card-sub">Searchable audit log of saved and deleted recordings</p>
+            </div>
+            <div class="history-controls">
+              <label for="history-filter" class="sr-only">Filter history</label>
+              <select id="history-filter" class="input-sm">
+                <option value="all">All decisions</option>
+                <option value="saved">Saved</option>
+                <option value="deleted">Deleted</option>
+                <option value="pending_delete">Pending delete</option>
+              </select>
+            </div>
+          </div>
+          <ul class="history-list" id="history-list" aria-label="Decision history">
+            <!-- Populated by JS -->
+          </ul>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: RULES ==================== -->
+      <section class="tab-panel" id="panel-rules" aria-labelledby="heading-rules" hidden>
+        <div class="panel-intro">
+          <div>
+            <h2 id="heading-rules" class="panel-title">Smart Rules</h2>
+            <p class="panel-subtitle">Automatically suggest whether to Save or Don't Save when you log a call.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-new-rule">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Add rule</span>
+          </button>
+        </div>
+
+        <div class="card rule-info-card">
+          <div class="info-row">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 16v-4M12 8h.01" />
+            </svg>
+            <p>Rules run from top to bottom. The first matching active rule highlights a recommendation on the call card so you can decide in one tap — you always stay in control.</p>
+          </div>
+        </div>
+
+        <ul class="rules-list" id="rules-list" aria-label="Auto-suggestion rules">
+          <!-- Populated by JS -->
+        </ul>
+      </section>
+
+      <!-- ==================== TAB 4: REMINDERS & SETTINGS ==================== -->
+      <section class="tab-panel" id="panel-settings" aria-labelledby="heading-settings" hidden>
+        <div class="panel-intro">
+          <div>
+            <h2 id="heading-settings" class="panel-title">Reminders &amp; Setup</h2>
+            <p class="panel-subtitle">Configure browser alerts, daily review sweeps, and mobile shortcuts.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <!-- Notifications -->
+          <div class="card">
+            <h3 class="card-title">Browser notifications</h3>
+            <p class="card-sub" id="notif-status-text">Checking notification support…</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-enable-notif">Enable notifications</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-test-notif">Send test alert</button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <label for="toggle-sound" class="setting-label">Gentle reminder chime</label>
+                <p class="setting-desc">Plays a short soft tone when a timer finishes</p>
+              </div>
+              <input type="checkbox" id="toggle-sound" class="switch" />
+            </div>
+            <div class="setting-row">
+              <div>
+                <label for="toggle-vibrate" class="setting-label">Phone vibration</label>
+                <p class="setting-desc">Vibrates supported mobile devices on alert</p>
+              </div>
+              <input type="checkbox" id="toggle-vibrate" class="switch" />
+            </div>
+          </div>
+
+          <!-- Daily Sweep Schedule -->
+          <div class="card">
+            <h3 class="card-title">Daily review sweep</h3>
+            <p class="card-sub">One reminder each day to clear out automatic recordings you don't need.</p>
+            <div class="setting-row">
+              <div>
+                <label for="toggle-daily" class="setting-label">Enable daily sweep</label>
+                <p class="setting-desc" id="daily-next-text">Not scheduled</p>
+              </div>
+              <input type="checkbox" id="toggle-daily" class="switch" />
+            </div>
+            <div class="form-row-inline">
+              <div class="field">
+                <label for="input-daily-time">Sweep time</label>
+                <input type="time" id="input-daily-time" value="19:00" />
+              </div>
+              <div class="field">
+                <label for="input-default-retention">Default keep period</label>
+                <select id="input-default-retention">
+                  <option value="7">7 days</option>
+                  <option value="30">30 days</option>
+                  <option value="90">90 days</option>
+                  <option value="365">1 year</option>
+                  <option value="0">Forever</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row-inline">
+              <div class="field">
+                <label for="input-default-timer">Default post-call timer</label>
+                <select id="input-default-timer">
+                  <option value="120">2 minutes</option>
+                  <option value="300">5 minutes</option>
+                  <option value="900">15 minutes</option>
+                  <option value="1800">30 minutes</option>
+                  <option value="3600">1 hour</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="input-snooze-mins">Snooze duration</label>
+                <select id="input-snooze-mins">
+                  <option value="15">15 minutes</option>
+                  <option value="60">1 hour</option>
+                  <option value="180">3 hours</option>
+                  <option value="1440">Tomorrow</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-download-ics">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <span>Add daily alert to phone Calendar (.ics)</span>
+              </button>
+            </div>
+            <p class="hint-text">Tip: Calendar <code>.ics</code> alerts fire natively on Android &amp; iPhone even when your browser is closed.</p>
+          </div>
+
+          <!-- Quiet Hours -->
+          <div class="card">
+            <h3 class="card-title">Quiet hours</h3>
+            <p class="card-sub">Silence chimes and non-urgent alerts while you sleep.</p>
+            <div class="setting-row">
+              <div>
+                <label for="toggle-quiet" class="setting-label">Enable quiet hours</label>
+                <p class="setting-desc">Alerts still appear quietly inside the app</p>
+              </div>
+              <input type="checkbox" id="toggle-quiet" class="switch" />
+            </div>
+            <div class="form-row-inline">
+              <div class="field">
+                <label for="input-quiet-start">Start</label>
+                <input type="time" id="input-quiet-start" value="22:00" />
+              </div>
+              <div class="field">
+                <label for="input-quiet-end">End</label>
+                <input type="time" id="input-quiet-end" value="08:00" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Setup Guide -->
+          <div class="card">
+            <h3 class="card-title">Using CallKeep on your phone</h3>
+            <p class="card-sub">Honest note: for privacy and security, mobile browsers cannot automatically detect phone calls or delete files inside your native dialer app.</p>
+            <ol class="setup-steps">
+              <li><strong>Install to Home Screen:</strong> Open this app in Chrome (Android) or Safari (iPhone) and tap <em>Add to Home Screen</em> for instant offline launch.</li>
+              <li><strong>Download the daily .ics alert:</strong> Get a native phone notification every evening at your chosen sweep time.</li>
+              <li><strong>Quick-log after important calls:</strong> Tap <em>Log call</em> (or start a 2-min timer), decide <em>Save</em> or <em>Don't Save</em>, then clear the <em>Delete from phone</em> checklist inside your Phone / Recorder app.</li>
+            </ol>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-install-pwa" hidden>Install app</button>
+            </div>
+          </div>
+
+          <!-- Data Management -->
+          <div class="card">
+            <h3 class="card-title">Data &amp; privacy</h3>
+            <p class="card-sub">All call notes, rules, and reminders stay 100% private in your device's local storage. Nothing is uploaded anywhere.</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-import-trigger">Import JSON backup</button>
+              <input type="file" id="input-import-file" accept="application/json" hidden />
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-load-demo">Load sample calls</button>
+              <button type="button" class="btn btn-danger-outline btn-sm" id="btn-clear-all">Clear all data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="tab-nav tab-nav-mobile" aria-label="Mobile navigation">
+    <button type="button" class="tab-btn is-active" data-tab="review" aria-current="page">
+      <span class="nav-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+        </svg>
+        <span class="nav-badge" id="badge-review-mobile" hidden>0</span>
+      </span>
+      <span class="nav-label">Review</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="checklist">
+      <span class="nav-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m9 11 3 3L22 4" />
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
+        <span class="nav-badge badge-danger" id="badge-delete-mobile" hidden>0</span>
+      </span>
+      <span class="nav-label">Checklist</span>
+    </button>
+    <button type="button" class="tab-fab" id="btn-quick-log-fab" aria-label="Log a new call recording">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </button>
+    <button type="button" class="tab-btn" data-tab="rules">
+      <span class="nav-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+      </span>
+      <span class="nav-label">Rules</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="settings">
+      <span class="nav-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+      </span>
+      <span class="nav-label">Reminders</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL: LOG CALL ==================== -->
+  <dialog id="modal-log-call" class="modal" aria-labelledby="modal-log-title">
+    <form id="form-log-call" class="modal-form" method="dialog">
+      <div class="modal-head">
+        <h2 id="modal-log-title">Log call recording</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-log-call" aria-label="Close dialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="call-contact">Caller name or label <span class="req">*</span></label>
+          <input type="text" id="call-contact" required placeholder="e.g., Priya Mehta (Client), Bank Support" autocomplete="off" />
+        </div>
+        <div class="form-row-inline">
+          <div class="field">
+            <label for="call-phone">Phone number</label>
+            <input type="tel" id="call-phone" placeholder="Optional" />
+          </div>
+          <div class="field">
+            <label for="call-duration">Duration (min)</label>
+            <input type="number" id="call-duration" min="0.1" step="any" value="4" />
+          </div>
+        </div>
+        <div class="form-row-inline">
+          <div class="field">
+            <label for="call-category">Category</label>
+            <select id="call-category">
+              <option value="work">Work / Client</option>
+              <option value="finance">Finance / Legal</option>
+              <option value="medical">Medical / Health</option>
+              <option value="personal">Personal</option>
+              <option value="delivery">Delivery / Errand</option>
+              <option value="unknown">Unknown / Spam</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="call-remind-in">Remind me</label>
+            <select id="call-remind-in">
+              <option value="0">Add to queue now</option>
+              <option value="10">In 10 sec (demo)</option>
+              <option value="120">In 2 minutes</option>
+              <option value="900">In 15 minutes</option>
+              <option value="3600">In 1 hour</option>
+              <option value="daily">At daily sweep</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="call-notes">Why might you save or delete it?</label>
+          <textarea id="call-notes" rows="2" placeholder="e.g., Confirmed project quote, contains OTP/card details, spam robocall…"></textarea>
+        </div>
+        <div class="checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="call-direction-in" checked />
+            <span>Incoming call</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="call-sensitive" />
+            <span>Contains sensitive info</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="call-consent" checked />
+            <span>All parties notified / consented</span>
+          </label>
+        </div>
+        <div class="rule-preview" id="log-rule-preview" hidden></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-log-call">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add reminder</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ==================== MODAL: CUSTOM TIMER ==================== -->
+  <dialog id="modal-custom-timer" class="modal modal-sm" aria-labelledby="modal-timer-title">
+    <form id="form-custom-timer" class="modal-form" method="dialog">
+      <div class="modal-head">
+        <h2 id="modal-timer-title">Custom reminder timer</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-custom-timer" aria-label="Close dialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="custom-timer-minutes">Minutes from now</label>
+          <input type="number" id="custom-timer-minutes" min="1" max="1440" value="10" required />
+        </div>
+        <div class="field">
+          <label for="custom-timer-label">Reminder label</label>
+          <input type="text" id="custom-timer-label" placeholder="e.g., Check recording from landlord call" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-custom-timer">Cancel</button>
+        <button type="submit" class="btn btn-primary">Start timer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ==================== MODAL: NEW RULE ==================== -->
+  <dialog id="modal-rule" class="modal" aria-labelledby="modal-rule-title">
+    <form id="form-rule" class="modal-form" method="dialog">
+      <div class="modal-head">
+        <h2 id="modal-rule-title">Add smart rule</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-rule" aria-label="Close dialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="rule-name">Rule name <span class="req">*</span></label>
+          <input type="text" id="rule-name" required placeholder="e.g., Purge short delivery calls" />
+        </div>
+        <div class="form-row-inline">
+          <div class="field">
+            <label for="rule-condition">When</label>
+            <select id="rule-condition">
+              <option value="category">Category equals</option>
+              <option value="maxDuration">Duration under (min)</option>
+              <option value="minDuration">Duration at least (min)</option>
+              <option value="keyword">Caller or note contains</option>
+              <option value="sensitive">Marked sensitive info</option>
+              <option value="noConsent">Missing consent</option>
+            </select>
+          </div>
+          <div class="field" id="rule-value-field">
+            <label for="rule-value-text">Value</label>
+            <input type="text" id="rule-value-text" placeholder="e.g., quote" />
+            <select id="rule-value-category" hidden>
+              <option value="work">Work / Client</option>
+              <option value="finance">Finance / Legal</option>
+              <option value="medical">Medical / Health</option>
+              <option value="personal">Personal</option>
+              <option value="delivery">Delivery / Errand</option>
+              <option value="unknown">Unknown / Spam</option>
+            </select>
+            <input type="number" id="rule-value-number" min="0.1" step="any" value="1" hidden />
+          </div>
+        </div>
+        <div class="form-row-inline">
+          <div class="field">
+            <label for="rule-action">Suggest action</label>
+            <select id="rule-action">
+              <option value="save">Save (Keep)</option>
+              <option value="delete">Don't Save (Delete)</option>
+            </select>
+          </div>
+          <div class="field" id="rule-retention-field">
+            <label for="rule-retention">Suggested retention</label>
+            <select id="rule-retention">
+              <option value="7">7 days</option>
+              <option value="30" selected>30 days</option>
+              <option value="90">90 days</option>
+              <option value="365">1 year</option>
+              <option value="0">Forever</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-rule">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save rule</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ==================== MODAL: KEYBOARD SHORTCUTS ==================== -->
+  <dialog id="modal-shortcuts" class="modal modal-sm" aria-labelledby="modal-shortcuts-title">
+    <div class="modal-form">
+      <div class="modal-head">
+        <h2 id="modal-shortcuts-title">Keyboard shortcuts</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-shortcuts" aria-label="Close dialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <dl class="shortcuts-list">
+          <div><dt><kbd>S</kbd></dt><dd>Save (Keep) current recording</dd></div>
+          <div><dt><kbd>D</kbd></dt><dd>Don't Save (Mark to delete)</dd></div>
+          <div><dt><kbd>Z</kbd></dt><dd>Snooze current recording</dd></div>
+          <div><dt><kbd>U</kbd></dt><dd>Undo last action</dd></div>
+          <div><dt><kbd>N</kbd></dt><dd>Log a new call recording</dd></div>
+          <div><dt><kbd>?</kbd></dt><dd>Show this shortcuts guide</dd></div>
+        </dl>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" data-close-modal="modal-shortcuts">Got it</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast Stack -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./app.js" type="module"></script>
+</body>
+</html>

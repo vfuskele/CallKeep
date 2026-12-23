@@ -1,0 +1,44 @@
+{
+  "name": "CallKeep — Call Recording Reminder",
+  "short_name": "CallKeep",
+  "description": "Reminds you to save or delete automatic call recordings on your mobile phone with fast triage, cleanup checklists, smart rules, and scheduled reminders.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1120",
+  "theme_color": "#0d9488",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Log a Call Recording",
+      "short_name": "Log Call",
+      "description": "Quickly log a finished call to remind yourself to save or delete it",
+      "url": "./index.html?action=log",
+      "icons": [{ "src": "./icon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Delete Checklist",
+      "short_name": "Cleanup",
+      "description": "Review recordings marked for deletion on your phone",
+      "url": "./index.html?tab=checklist",
+      "icons": [{ "src": "./icon.svg", "sizes": "any" }]
+    }
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "shared_title",
+      "text": "shared_text"
+    }
+  }
+}
